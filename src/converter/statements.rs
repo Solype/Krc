@@ -185,7 +185,15 @@ impl<'a> Converter<'a> {
                 });
                 IrOperand::Var(dest)
             }
-    		(IrOperand::Address(a), _) => { println!("hello"); IrOperand::Address(a) }
+            // an array where an address goes: the address of its element 0, as in C
+            (IrOperand::Var(var), Type::Address(_)) if matches!(var.ty, Type::Array(..)) => {
+                let dest = ir_func.new_var(expected.clone());
+                instrs.push(IrInstr::AddrOf {
+                    addr: IrOperand::Var(var),
+                    dest: dest.clone(),
+                });
+                IrOperand::Var(dest)
+            }
             (op, _) => op,
         }
     }
@@ -586,7 +594,6 @@ impl<'a> Converter<'a> {
         let src = self.convert_expr(value, scope, ir_func, &mut instrs)?;
         let assign_value_ty = self.get_type(value, scope)?;
 
-        eprintln!("{:?} {:?}", assign_value_ty, var.ty);
         if !assign_value_ty.fits(value, &var.ty) {
             if let Some(err) = assign_value_ty.range_error(value, &var.ty) {
                 return Err(err);
