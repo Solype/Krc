@@ -1,3 +1,4 @@
+use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::mem::discriminant;
 
@@ -60,6 +61,13 @@ pub struct ParserToken {
 impl ParserToken {
     pub fn new(kind: ParserTokenKind, span: Span) -> Self {
         Self { kind, span }
+    }
+}
+
+/// The kind only, without the span: `Keyword(If)`, `Name("나")`, `Particle(Object)`
+impl fmt::Display for ParserToken {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}", self.kind)
     }
 }
 
