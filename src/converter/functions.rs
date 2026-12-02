@@ -66,9 +66,9 @@ impl<'a> Converter<'a> {
                 return Err(ConvertError::new(kind, param.span));
             }
             let variable = Variable {
-                ty: param.ty.clone(),
+                ty: param.ty.passed(),
                 constant: false,
-                var_id: ir_func.new_var(param.ty.clone()),
+                var_id: ir_func.new_var(param.ty.passed()),
             };
             ir_func.params.push(variable.var_id.clone());
             scope.variables.insert(param.name.clone(), variable);

@@ -210,8 +210,11 @@ impl<'a> Converter<'a> {
         let double = Type::Float { short: false };
         let mut args = Vec::new();
         for (i, op) in operands.into_iter().enumerate() {
-            let expected = func.params.get(i).map_or(&double, |param| &param.ty);
-            args.push(self.fit_operand(op, expected, ir_func, instrs));
+            let expected = func
+                .params
+                .get(i)
+                .map_or(double.clone(), |param| param.ty.passed());
+            args.push(self.fit_operand(op, &expected, ir_func, instrs));
         }
         args
     }
