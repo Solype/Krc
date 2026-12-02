@@ -1,0 +1,15 @@
+// #68: an array parameter is the address of the array of the caller, as in C: a write in the
+// function changes the array of main.
+// `echo $?` prints 42 after the run.
+
+정수를 반환하는 채우다(정수 3개 표) {
+    표[1]는 32예요.
+    0을 반환해요.
+}
+
+정수를 반환하는 main() {
+    가는 정수 3개예요.
+    가[0]는 10이에요.
+    무시는 가를 채운 값이에요.
+    (가[0] + 가[1])를 반환해요.
+}

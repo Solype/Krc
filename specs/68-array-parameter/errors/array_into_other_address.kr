@@ -1,0 +1,8 @@
+// #68: an array goes only into an address to its own element type: 정수 3개 into 소수 주소 is refused.
+
+정수를 반환하는 main() {
+    가는 정수 3개예요.
+    위치는 소수 주소예요.
+    위치는 가예요.
+    0을 반환해요.
+}
