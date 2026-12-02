@@ -21,6 +21,10 @@ impl Type {
                 .is_some_and(|value| expected.float_fits(value)),
             (Type::Null, Type::Address(_)) => matches!(expr.kind, ExprKind::Null),
             (Type::Address(from), Type::Address(to)) => **from == Type::Null || **to == Type::Null,
+            (Type::Array(array_ty, _), Type::Address(addr_ty )) => {
+            	println!("{array_ty} {addr_ty}");
+            	array_ty == addr_ty
+            },
             _ => false,
         }
     }

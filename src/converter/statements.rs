@@ -185,6 +185,7 @@ impl<'a> Converter<'a> {
                 });
                 IrOperand::Var(dest)
             }
+    		(IrOperand::Address(a), _) => { println!("hello"); IrOperand::Address(a) }
             (op, _) => op,
         }
     }
@@ -585,6 +586,7 @@ impl<'a> Converter<'a> {
         let src = self.convert_expr(value, scope, ir_func, &mut instrs)?;
         let assign_value_ty = self.get_type(value, scope)?;
 
+        eprintln!("{:?} {:?}", assign_value_ty, var.ty);
         if !assign_value_ty.fits(value, &var.ty) {
             if let Some(err) = assign_value_ty.range_error(value, &var.ty) {
                 return Err(err);
