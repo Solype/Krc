@@ -1,0 +1,11 @@
+// #68: an array goes where an address to its element goes, as in C: 위치 gets the address of
+// 가[0], not a copy of its bytes.
+// `echo $?` prints 42 after the run.
+
+정수를 반환하는 main() {
+    가는 정수 3개예요.
+    위치는 정수 주소예요.
+    위치는 가예요.
+    [위치]는 42예요.
+    가[0]를 반환해요.
+}

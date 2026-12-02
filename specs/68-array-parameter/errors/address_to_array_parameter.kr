@@ -1,0 +1,12 @@
+// #68: an address passed to an array parameter is refused, as an address into an array.
+
+정수를 반환하는 합하다(정수 3개 표) {
+    (표[0] + 표[1] + 표[2])를 반환해요.
+}
+
+정수를 반환하는 main() {
+    가는 정수 3개예요.
+    위치는 (@가[0])예요.
+    결과는 위치를 합한 값이에요.
+    결과를 반환해요.
+}

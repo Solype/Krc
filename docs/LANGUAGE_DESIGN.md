@@ -380,6 +380,8 @@ A file calls a function of another file through a declaration without a body and
 | write an element | `표[i]는 VALUE이에요/예요` | writes the element i of 표 | `표[i] = VALUE` |
 | address of an element | `(@표[i])` | the address of the element i, of type `TYPE 주소` | `&표[i]` |
 | copy of an array | `나는 가예요` | copies every element of 가 into 나 | `memcpy(나, 가, sizeof 가)` |
+| array into an address | `위치는 표예요`, 위치 a `TYPE 주소` | the address of `표[0]`, not a copy | `위치 = 표` |
+| array parameter | `합하다(정수 3개 표)` | receives the address of the array of the caller | `합하다(int 표[3])` |
 
 ```
 수는 10이에요.
@@ -403,6 +405,12 @@ A file calls a function of another file through a declaration without a body and
   points to, on the stack (`(@표[0])`) or on the heap (`malloc`), as in C. An address has no
   arithmetic yet (`위치 + 1` is refused, #67).
 - An array is zeroed when declared. A copy of an array writes all its bytes (`rep movsb`).
+- An array goes where an address to its element type goes (a `정수 3개` into a `정수 주소`: an
+  assignment, an argument, a return) and gives the address of its element 0, as in C. Not the
+  other way: an address does not go into an array, and a `정수 3개` does not go into a `소수 주소`.
+- An array parameter (`정수 3개 표`) is passed by address, as in C: a write `표[i]는 …` in the
+  function changes the array of the caller. Its argument must be an array of that type: an
+  address is refused, unlike C.
 
 ## Values
 
