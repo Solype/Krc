@@ -23,8 +23,9 @@ if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
 fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-# release: the debug compiler rebuilds the LR(1) table in 4 s for each program, this one in 0.5 s
-export COMPILER="$ROOT/target/release/compiler"
+# debug: each error ends with the line of the compiler that made it ([src/…:line:col]); slower than
+# release, as it rebuilds the LR(1) table in 4 s for each program instead of 0.5 s
+export COMPILER="$ROOT/target/debug/compiler"
 JOBS=4
 
 issues=()
@@ -64,7 +65,7 @@ else
     mapfile -t dirs < <(ls -d "$ROOT"/specs/*/ | sed 's:/$::' | sort -V)
 fi
 
-cargo build -q --release --manifest-path "$ROOT/Cargo.toml" || exit 1
+cargo build -q --manifest-path "$ROOT/Cargo.toml" || exit 1
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 RESULTS="$WORK/results"
