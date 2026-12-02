@@ -27,6 +27,14 @@ impl Type {
         }
     }
 
+    /// How a value is passed in parameters
+    pub(super) fn passed(&self) -> Type {
+        match self {
+            Type::Array(elem, _) => Type::Address(elem.clone()),
+            ty => ty.clone(),
+        }
+    }
+
     /// The error of a literal that does not fit in `expected` because of its value, not its type:
     /// `-1` for a 부호 없는 정수, `5000000000` for a 짧은 정수
     pub(super) fn range_error(&self, expr: &Expr, expected: &Type) -> Option<ConvertError> {
