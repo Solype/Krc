@@ -100,13 +100,15 @@ impl PreParser<'_> {
 
     /// A parameter: `정수 가,` or `정수 나)`, the whole word is the name
     fn is_parameter(prev: Option<&ParserTokenKind>, next: Option<&ParserTokenKind>) -> bool {
-        matches!(prev, Some(ParserTokenKind::Type(_)))
-            && matches!(
-                next,
-                Some(ParserTokenKind::Punctuation(
-                    Punctuation::Comma | Punctuation::RParen
-                ))
-            )
+        matches!(
+            prev,
+            Some(ParserTokenKind::Type(_) | ParserTokenKind::Keyword(Keyword::Count))
+        ) && matches!(
+            next,
+            Some(ParserTokenKind::Punctuation(
+                Punctuation::Comma | Punctuation::RParen
+            ))
+        )
     }
 
     /// The `Ident` `word` (token `i`) that declares a name with its particle:
