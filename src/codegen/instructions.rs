@@ -1,4 +1,5 @@
 use super::generation::Context;
+use super::prologue_epilogue::func_epilogue;
 use super::utils::{load_operand, var_size};
 use crate::elf::instructions::Operand::Sym;
 use crate::elf::instructions::register::{
@@ -8,8 +9,8 @@ use crate::elf::instructions::{
     BinOp, ConvOp, ExtendOp, Instruction, LabelId, ShiftOp, Size, register::RAX,
 };
 use crate::samples::helpers::{
-    BYTE, DWORD, QWORD, bin, call, convert, extend, imm, jcc, jmp, label, prefixed, reg, ret,
-    shift, stack, string,
+    BYTE, DWORD, QWORD, bin, call, convert, extend, imm, jcc, jmp, label, prefixed, reg, shift,
+    stack, string,
 };
 
 use crate::converter::ir::structs::{Label, Operand as IrOp, VarId};
@@ -33,15 +34,6 @@ pub fn convert_operand(op: &IrOp, ctx: &Context) -> ElfOper {
         }
         _ => unimplemented!(),
     }
-}
-
-/// `mov rsp, rbp ; pop rbp ; ret`: undoes the prologue and returns
-pub fn func_epilogue() -> Vec<Instruction> {
-    vec![
-        bin(BinOp::Mov, reg(RSP), reg(RBP), None),
-        stack(StackOp::Pop, reg(RBP), None),
-        ret(),
-    ]
 }
 
 /// `mov rax, op` then the epilogue: the value comes back in rax (System V)

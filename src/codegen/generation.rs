@@ -2,20 +2,16 @@ use crate::{
     codegen::{
         arithmetic::{generate_binary, generate_unary},
         instructions::{
-            PARAM_FREGS, PARAM_REGS, convert_operand, func_epilogue, generate_addr_of,
-            generate_call, generate_cast, generate_copy, generate_jmp_if_not, generate_load,
-            generate_return, generate_store, generate_zero,
+            generate_addr_of, generate_call, generate_cast, generate_copy, generate_jmp_if_not,
+            generate_load, generate_return, generate_store, generate_zero,
         },
-        utils::var_size,
+        prologue_epilogue::{func_epilogue, func_prologue, need_epilogue},
     },
     converter::ir::structs::{Function, Instr, Program},
     elf::{
         elfsym::{StBind, StType, StVis, make_st_info},
         file::ElfFile64,
-        instructions::{
-            BinOp, CtrlOp, Instruction, LabelId, StackOp,
-            register::{RBP, RSP},
-        },
+        instructions::{Instruction, LabelId},
         shdr::{
             ElfShdr,
             SectionName::{self},
@@ -25,9 +21,7 @@ use crate::{
     parser::postparser::structs::Type,
 };
 
-use crate::converter::ir::structs::Operand as IrOp;
-use crate::elf::instructions::Operand as ElfOper;
-use crate::samples::helpers::{bin, imm, jmp, reg, stack};
+use crate::samples::helpers::jmp;
 
 /// The x86 instructions of one IR instruction
 fn generate_instruction(instr: &Instr, ctx: &Context) -> Vec<Instruction> {
@@ -63,61 +57,6 @@ fn var_offsets(func: &Function) -> Vec<i32> {
             Some(*end)
         })
         .collect()
-}
-
-/// `push rbp ; mov rbp, rsp ; sub rsp, frame`, the frame being the sizes of the variables rounded
-/// up to 16; then each parameter goes from its register into its case
-fn func_prologue(func: &Function, ctx: &Context) -> Vec<Instruction> {
-    let sum: i64 = func.vars.iter().map(|ty| ty.size() as i64).sum();
-    let frame = (sum + 15) & !15;
-
-    let mut prologue = vec![
-        stack(StackOp::Push, reg(RBP), None),
-        bin(BinOp::Mov, reg(RBP), reg(RSP), None),
-        bin(BinOp::Sub, reg(RSP), imm(frame), None),
-    ];
-    // each parameter, given in its register, goes into its case
-    // shortcut: no 7th integer parameter (it comes on the stack), add it for more than 6
-    for (var, param_reg) in func
-        .params
-        .iter()
-        .filter(|p| !p.ty.is_float())
-        .zip(PARAM_REGS)
-    {
-        prologue.push(bin(
-            BinOp::Mov,
-            convert_operand(&IrOp::Var(var.clone()), ctx),
-            reg(param_reg),
-            var_size(var),
-        ));
-    }
-    for (var, param_reg) in func
-        .params
-        .iter()
-        .filter(|p| p.ty.is_float())
-        .zip(PARAM_FREGS)
-    {
-        prologue.push(bin(
-            BinOp::StoreF,
-            convert_operand(&IrOp::Var(var.clone()), ctx),
-            reg(param_reg),
-            var_size(var),
-        ));
-    }
-    prologue
-}
-
-/// True unless the code already ends with `ret`: a function without 반환하는 falls off its end
-fn need_epilogue(bin_instr: &[Instruction]) -> bool {
-    !bin_instr.last().is_some_and(|last| {
-        matches!(
-            last,
-            Instruction::Ctrl {
-                op: CtrlOp::Ret,
-                target: ElfOper::NoOperand,
-            }
-        )
-    })
 }
 
 /// What the code of a function needs to know besides its instructions
