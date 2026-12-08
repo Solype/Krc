@@ -50,25 +50,45 @@ pub fn generate_return(op: &IrOp, ctx: &Context) -> Vec<Instruction> {
 pub const PARAM_FREGS: [Register; 8] = [XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7];
 
 /// The float argument of rank `i_f` into xmm`i_f`; not done yet, panics
-pub fn float_parameter(op: &IrOp, i_f: &mut i32, ctx: &Context) -> Instruction {
-    let Some(reg) = PARAM_FREGS.get(*i_f as usize) else {
-        unimplemented!()
-    };
+pub fn float_parameter(instr: &mut Vec<Instruction>, op: &IrOp, i_f: &mut i32, ctx: &Context) {
+    let rank = *i_f as usize;
     *i_f += 1;
-    load_operand(*reg, op, ctx, None)
+    let Some(param_reg) = PARAM_REGS.get(rank) else {
+        // at the front: a later argument is pushed before an earlier one (right to left), and
+        // every push comes before the register loads, so rax clobbers none of them
+        instr.splice(
+            0..0,
+            [
+                load_operand(XMM7, op, ctx, None),
+                stack(StackOp::Push, reg(XMM7), None),
+            ],
+        );
+        return;
+    };
+    instr.push(load_operand(*param_reg, op, ctx, None));
 }
 
 /// Registers of the integer arguments, in order (System V)
 pub const PARAM_REGS: [Register; 6] = [RDI, RSI, RDX, RCX, R8, R9];
 
-/// `mov` of the argument into the register of its rank `i`, then the next rank
-pub fn normal_param(op: &IrOp, i: &mut i32, ctx: &Context) -> Instruction {
-    // shortcut: no 7th integer argument (it goes on the stack), add it for calls of more than 6
-    let Some(reg) = PARAM_REGS.get(*i as usize) else {
-        unimplemented!()
-    };
+/// `mov` of the argument into the register of its rank `i`, then the next rank; from the 7th on,
+/// `mov rax, op ; push rax` (System V puts it on the stack)
+pub fn normal_param(instr: &mut Vec<Instruction>, op: &IrOp, i: &mut i32, ctx: &Context) {
+    let rank = *i as usize;
     *i += 1;
-    load_operand(*reg, op, ctx, None)
+    let Some(param_reg) = PARAM_REGS.get(rank) else {
+        // at the front: a later argument is pushed before an earlier one (right to left), and
+        // every push comes before the register loads, so rax clobbers none of them
+        instr.splice(
+            0..0,
+            [
+                load_operand(RAX, op, ctx, None),
+                stack(StackOp::Push, reg(RAX), None),
+            ],
+        );
+        return;
+    };
+    instr.push(load_operand(*param_reg, op, ctx, None));
 }
 
 /// The size in bytes of the value of `op`, and true for a 소수
@@ -335,15 +355,25 @@ pub fn generate_call(
     let mut i_f = 0;
 
     for arg in args {
-        let new_instr = match arg {
-            IrOp::Float(_) => float_parameter(arg, &mut i_f, ctx),
-            IrOp::Var(var) if var.ty.is_float() => float_parameter(arg, &mut i_f, ctx),
-            _ => normal_param(arg, &mut i, ctx),
+        match arg {
+            IrOp::Float(_) => float_parameter(&mut instr, arg, &mut i_f, ctx),
+            IrOp::Var(v) if v.ty.is_float() => float_parameter(&mut instr, arg, &mut i_f, ctx),
+            _ => normal_param(&mut instr, arg, &mut i, ctx),
         };
-        instr.push(new_instr);
     }
-    instr.push(bin(BinOp::Mov, reg(RAX), imm(i64::from(i_f)), None));
+    // rsp must be 16-aligned at the call: 8 bytes of padding under an odd number of pushes
+    let pushed = (i - PARAM_REGS.len() as i32).max(0) + (i_f - PARAM_FREGS.len() as i32).max(0);
+    let padded = (pushed + 1) & !1;
+    if padded != pushed {
+        instr.insert(0, bin(BinOp::Sub, reg(RSP), imm(8), None));
+    }
+    // al: the number of xmm registers used, not of float arguments
+    let xmm_used = i_f.min(PARAM_FREGS.len() as i32);
+    instr.push(bin(BinOp::Mov, reg(RAX), imm(i64::from(xmm_used)), None));
     instr.push(call(Sym(symbol.to_string())));
+    if padded > 0 {
+        instr.push(bin(BinOp::Add, reg(RSP), imm(i64::from(padded * 8)), None));
+    }
     // the result comes back in rax
     if let Some(var) = dest {
         instr.push(bin(

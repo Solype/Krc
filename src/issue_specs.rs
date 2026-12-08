@@ -68,11 +68,9 @@ mod i4 {
     #[test]
     // #[ignore = "issue #4"]
     fn argument_short_int_reads_4_bytes() {
-        let instr = normal_param(&var(0, SHORT_INT), &mut 0, &context(None));
-        assert!(
-            reads_on(std::slice::from_ref(&instr), Size::U32),
-            "{instr:?}"
-        );
+        let mut instrs = Vec::new();
+        normal_param(&mut instrs, &var(0, SHORT_INT), &mut 0, &context(None));
+        assert!(reads_on(&instrs, Size::U32), "{instrs:?}");
     }
 }
 
