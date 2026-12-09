@@ -49,18 +49,18 @@ pub fn generate_return(op: &IrOp, ctx: &Context) -> Vec<Instruction> {
 
 pub const PARAM_FREGS: [Register; 8] = [XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7];
 
-/// The float argument of rank `i_f` into xmm`i_f`; not done yet, panics
+/// The float argument of rank `i_f` into xmm`i_f`; from the 9th on, `mov rax, op ; push rax`
 pub fn float_parameter(instr: &mut Vec<Instruction>, op: &IrOp, i_f: &mut i32, ctx: &Context) {
     let rank = *i_f as usize;
     *i_f += 1;
-    let Some(param_reg) = PARAM_REGS.get(rank) else {
+    let Some(param_reg) = PARAM_FREGS.get(rank) else {
         // at the front: a later argument is pushed before an earlier one (right to left), and
         // every push comes before the register loads, so rax clobbers none of them
         instr.splice(
             0..0,
             [
-                load_operand(XMM7, op, ctx, None),
-                stack(StackOp::Push, reg(XMM7), None),
+                load_operand(RAX, op, ctx, None),
+                stack(StackOp::Push, reg(RAX), None),
             ],
         );
         return;

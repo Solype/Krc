@@ -5,8 +5,10 @@ use super::generation::Context;
 use super::instructions::{PARAM_FREGS, PARAM_REGS, convert_operand};
 use super::utils::var_size;
 use crate::converter::ir::structs::{Function, Operand as IrOp};
-use crate::elf::instructions::register::{RBP, RSP};
-use crate::elf::instructions::{BinOp, CtrlOp, Instruction, Operand as ElfOper, StackOp};
+use crate::elf::instructions::register::*;
+use crate::elf::instructions::{
+    BinOp, CtrlOp, Instruction, MemAddress, Operand as ElfOper, StackOp,
+};
 use crate::samples::helpers::{bin, imm, reg, ret, stack};
 
 /// `push rbp ; mov rbp, rsp ; sub rsp, frame`, the frame being the sizes of the variables rounded
@@ -21,7 +23,7 @@ pub fn func_prologue(func: &Function, ctx: &Context) -> Vec<Instruction> {
         bin(BinOp::Sub, reg(RSP), imm(frame), None),
     ];
     // each parameter, given in its register, goes into its case
-    // shortcut: no 7th integer parameter (it comes on the stack), add it for more than 6
+    // the parameters past the registers come on the stack, see the loop below
     for (var, param_reg) in func
         .params
         .iter()
@@ -47,6 +49,29 @@ pub fn func_prologue(func: &Function, ctx: &Context) -> Vec<Instruction> {
             reg(param_reg),
             var_size(var),
         ));
+    }
+    // the caller pushed them right to left: the k-th, both classes mixed, is at [rbp + 16 + 8k]
+    let (mut ints, mut floats, mut slot) = (0, 0, 16);
+    for var in &func.params {
+        let in_reg = if var.ty.is_float() {
+            floats += 1;
+            floats <= PARAM_FREGS.len()
+        } else {
+            ints += 1;
+            ints <= PARAM_REGS.len()
+        };
+        if in_reg {
+            continue;
+        }
+        let arg = ElfOper::MemoryAddress(MemAddress::new().base(RBP).disp(slot));
+        prologue.push(bin(BinOp::Mov, reg(RAX), arg, var_size(var)));
+        prologue.push(bin(
+            BinOp::Mov,
+            convert_operand(&IrOp::Var(var.clone()), ctx),
+            reg(RAX),
+            var_size(var),
+        ));
+        slot += 8;
     }
     prologue
 }
