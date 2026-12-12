@@ -1,0 +1,9 @@
+// #60: the program of the issue, refused whatever the choice: refuse `@` on a 고정된 variable, or
+// give (@끝) an address to a 고정된 value that `[위치]는 …` refuses.
+
+정수를 반환하는 main() {
+    고정된 끝은 10이에요.
+    위치는 (@끝)이에요.
+    [위치]는 42예요.
+    끝을 반환해요.
+}

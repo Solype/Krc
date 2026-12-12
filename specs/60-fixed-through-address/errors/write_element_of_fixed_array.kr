@@ -1,0 +1,10 @@
+// #60: the direct write of an element of a 고정된 array, refused as `끝은 42예요` is.
+// `고정된 표는 가예요` needs the array copy of #64: if #70 refuses it, this program is refused for
+// that reason, not for #60: then give the 고정된 array another way.
+
+정수를 반환하는 main() {
+    가는 정수 3개예요.
+    고정된 표는 가예요.
+    표[1]는 42예요.
+    표[1]를 반환해요.
+}
