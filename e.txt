@@ -1,0 +1,1 @@
+sample/errors/infinite_loop_condition.kr:3:10: '찾다' can end without 반환해요: every path must return a value [src/converter/functions.rs:80:24]
