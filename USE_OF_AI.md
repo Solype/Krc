@@ -14,7 +14,7 @@ through Claude Code).
   but without the `Co-Authored-By` line, at my request. Their content is detailed below. The
   same goes for the commits of October 15 (`996c222` to `41000ea`), October 20 (from `7c222ba`)
   and November 6 (from `f2adc0a`), of November 8 to 17, of November 23 to 25 (from `5190f9e`),
-  and of November 28 to 30 (from `b21bf1f`).
+  of November 28 to 30 (from `b21bf1f`), and of December 6 to 9 (`2dcbf98` to `a85327c`).
 - **Limits**:
   - the AI sessions of October 2 to 4 are no longer available: for that period, only the
     `Co-Authored-By` line counts;
@@ -266,6 +266,20 @@ through it, down to the codegen. Indexing an array (`name[i]`) is still to do.
 | Element | Who |
 |---|---|
 | The refusal `ConvertErrorKind::CastAlone` and its message, the branch of `convert_call` that returned `unimplemented!()`, `sample/errors/cast_alone.kr` (issue #7, pull request to follow) | AI (Claude Code), with the diff reviewed by the maintainer of the fork |
+
+## December 6 to 9: issue #5 (arguments on the stack)
+
+The arguments past the registers (6 integers, 8 floats) go on the stack, and the callee reads
+them back from `[rbp + 16 + 8k]`.
+
+| Element | Who |
+|---|---|
+| Specs of issue #5 (`specs/5-stack-arguments/`) | AI |
+| `func_prologue`, `func_epilogue` and `need_epilogue` moved together into `prologue_epilogue.rs` | AI, at my request |
+| The pushes of `normal_param` and `float_parameter`, the alignment and `al` of `generate_call` | Me |
+| The diagnosis of the failing specs: a reference `.o` built with gcc, then the three bugs (float arguments in the integer registers, `push xmm7` encoded as `push rdi`, stack parameters never read by the prologue) | AI |
+| The fixes of those three bugs | Me |
+| Formatting (`cargo fmt`), two comments brought up to date, commits, pull request #81 | AI |
 
 ## How I used the AI
 

@@ -88,6 +88,14 @@ pub enum Operand {
 }
 
 impl Operand {
+    pub fn real_size(&self) -> usize {
+        match self {
+            Operand::Var(id) => id.ty.size(),
+            Operand::Null => 64,
+            _ => self.size().unwrap() as usize,
+        }
+    }
+
     pub fn size(&self) -> Option<Size> {
         match self {
             Operand::Var(id) => id.ty.to_elf_size(),

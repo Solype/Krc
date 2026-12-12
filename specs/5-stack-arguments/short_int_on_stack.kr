@@ -1,0 +1,14 @@
+// #5: a 7th argument of 4 bytes, negative: read back from its 8-byte stack slot with its sign.
+// -3 + 45 = 42.
+// `echo $?` prints 42 after the run.
+
+정수를 반환하는 더하다(정수 가, 정수 나, 정수 라, 정수 마, 정수 바, 정수 사, 짧은 정수 아) {
+    큰은 아를 정수로 바꾼 값이에요.
+    (큰 + 45)를 반환해요.
+}
+
+정수를 반환하는 main() {
+    음수는 짧은 정수예요.
+    음수는 (음수 - 3)이에요.
+    1과 2와 3과 4와 5와 6과 음수를 더해서 반환해요.
+}

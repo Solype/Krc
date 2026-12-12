@@ -1,0 +1,12 @@
+// #5: the 9th 소수 and the 7th 정수 both go on the stack, in the order of the arguments, whatever
+// their class: 너 at [rbp + 16], then 머 at [rbp + 24]. 4 * 10 + 2 = 42.
+// `echo $?` prints 42 after the run.
+
+정수를 반환하는 섞다(정수 가, 정수 나, 정수 라, 정수 마, 정수 바, 정수 사, 소수 아, 소수 자, 소수 차, 소수 카, 소수 타, 소수 파, 소수 하, 소수 거, 소수 너, 정수 머) {
+    둘은 너를 정수로 바꾼 값이에요.
+    ((머 * 10) + 둘)을 반환해요.
+}
+
+정수를 반환하는 main() {
+    1과 2와 3과 4와 5와 6과 1.0과 2.0과 3.0과 4.0과 5.0과 6.0과 7.0과 8.0과 2.0과 4를 섞어서 반환해요.
+}
