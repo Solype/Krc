@@ -1,6 +1,8 @@
 use super::ir;
 use crate::lexer::span::Span;
-use crate::parser::postparser::structs::{Function, If, Statement, StatementKind, Type};
+use crate::parser::postparser::structs::{
+    Expr, ExprKind, Function, If, Statement, StatementKind, Type, While,
+};
 
 use super::convert_error::{ConvertError, ConvertErrorKind};
 use super::converter::Converter;
@@ -107,7 +109,7 @@ impl<'a> Converter<'a> {
 }
 
 /// Whether every path through `block` ends with `반환해요`: a loop may run zero times, so only a
-/// `만약` whose two branches return counts
+/// `만약` whose two branches return counts, and a `참인 동안` that no `그만해요` leaves
 fn always_returns(block: &[Statement]) -> bool {
     block.iter().any(|statement| match &statement.kind {
         StatementKind::Return(_) => true,
@@ -116,6 +118,24 @@ fn always_returns(block: &[Statement]) -> bool {
             otherwise: Some(otherwise),
             ..
         }) => always_returns(then) && always_returns(otherwise),
+        StatementKind::While(While { condition, body }) => is_true(condition) && !leaves_loop(body),
+        _ => false,
+    })
+}
+
+/// The literal `참`, the only condition that never ends a loop by itself
+fn is_true(condition: &Expr) -> bool {
+    matches!(condition.kind, ExprKind::Bool(true))
+}
+
+/// Whether a `그만해요` in `block` leaves the loop around it: one nested in a `만약` does, one in an
+/// inner loop leaves that loop instead
+fn leaves_loop(block: &[Statement]) -> bool {
+    block.iter().any(|statement| match &statement.kind {
+        StatementKind::Break => true,
+        StatementKind::If(If {
+            then, otherwise, ..
+        }) => leaves_loop(then) || otherwise.as_deref().is_some_and(leaves_loop),
         _ => false,
     })
 }
