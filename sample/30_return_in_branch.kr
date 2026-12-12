@@ -1,4 +1,4 @@
-// #10: a return in a branch leaves the code after the 만약 reachable.
+// #10: a return in a branch leaves the code after the 만약 reachable; `echo $?` prints 1 after the run.
 
 정수를 반환하는 main() {
     가는 1이에요.

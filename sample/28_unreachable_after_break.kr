@@ -1,4 +1,4 @@
-// #10: the statement on line 6 never runs.
+// #10: the statement on line 6 never runs; `echo $?` prints 1 after the run.
 
 정수를 반환하는 main() {
     참인 동안 {
