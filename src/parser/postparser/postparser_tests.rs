@@ -10,6 +10,7 @@ use super::super::cfg::rulesorganiser::rulesorganiser::RuleOrganiser;
 use super::post_parse_error::PostParseErrorKind;
 use super::postparser::convert_to_ast_tree;
 use super::structs::{Argument, Expr, ExprKind, If, Init, Program, Statement, StatementKind, Type};
+use super::unreachable::unreachable_statements;
 
 /// Building the table takes seconds in debug: once for all the tests
 fn parser() -> &'static Parser {
@@ -418,4 +419,19 @@ fn two_brackets_after_a_name_index_twice() {
         panic!("an Index was expected, found {value}");
     };
     assert!(matches!(base.kind, ExprKind::Index { .. }), "{base}");
+}
+
+#[test]
+fn a_statement_after_a_block_ending_verb_is_unreachable() {
+    let source = "정수를 반환하는 main() {\n    1을 반환해요.\n    2를 반환해요.\n}\n";
+    let found = unreachable_statements(&ast(source));
+    assert_eq!(found.len(), 1);
+    assert_eq!(text(source, found[0].span), "2를 반환해요.");
+    assert_eq!(found[0].after, "반환해요");
+}
+
+#[test]
+fn a_return_in_a_branch_leaves_the_code_after_the_if_reachable() {
+    let source = "정수를 반환하는 main() {\n    가는 1이에요.\n    만약 가 > 0이면 {\n        1을 반환해요.\n    }\n    0을 반환해요.\n}\n";
+    assert!(unreachable_statements(&ast(source)).is_empty());
 }

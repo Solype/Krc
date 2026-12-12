@@ -82,6 +82,13 @@ fn compile(args: &Args, path: &str, main_parser: &Parser) -> Result<String, Box<
         format!("{}:{line}:{col}: {err}{}", path, origin(err.origin))
     })?;
     print!("{ast}");
+    for unreachable in parser::postparser::unreachable::unreachable_statements(&ast) {
+        let (line, col) = unreachable.span.line_col(&source);
+        eprintln!(
+            "{}:{line}:{col}: warning: this statement never runs: it follows {} in the same block",
+            path, unreachable.after
+        );
+    }
     // in several files, only one has the main
     let ir = Converter::new(&ast, args.paths.len() == 1)
         .convert()
