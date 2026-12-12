@@ -1,0 +1,13 @@
+// #60: the write through the address of a 고정된 variable, in another function: refused at `@`,
+// or because an address to a 고정된 value does not go into a plain 정수 주소.
+
+정수를 반환하는 바꾸다(정수 주소 위치) {
+    [위치]는 42예요.
+    0을 반환해요.
+}
+
+정수를 반환하는 main() {
+    고정된 끝은 10이에요.
+    무시는 (@끝)을 바꾼 값이에요.
+    끝을 반환해요.
+}
