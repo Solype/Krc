@@ -9,6 +9,7 @@ pub mod postparser;
 mod statements;
 pub mod structs;
 mod types;
+pub mod unreachable;
 
 #[cfg(test)]
 mod postparser_tests;
