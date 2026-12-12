@@ -444,7 +444,7 @@ fn sentence_declaration_names() {
 #[test]
 fn every_name_of_the_prototype() {
     assert_names(
-        include_str!("../../../Proto.kr"),
+        include_str!("../../../sample/25_proto.kr"),
         &[
             "형식", "가", "나", "끝", "결과", "수", "개수", "숫자", "평균",
         ],
@@ -617,7 +617,7 @@ fn a_rest_that_is_no_name_particle_is_no_conflict() {
 
 #[test]
 fn no_identifier_left_in_the_prototype() {
-    let tokens = pre(include_str!("../../../Proto.kr"));
+    let tokens = pre(include_str!("../../../sample/25_proto.kr"));
     let idents: Vec<_> = tokens
         .iter()
         .filter(|kind| matches!(kind, Ident(_)))

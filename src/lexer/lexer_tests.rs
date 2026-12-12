@@ -183,7 +183,7 @@ fn empty_source_is_only_eof() {
 
 #[test]
 fn proto_kr_lexes() {
-    let src = include_str!("../../Proto.kr");
+    let src = include_str!("../../sample/25_proto.kr");
     let tokens = kinds(src);
     assert!(tokens.contains(&latin("printf")));
     assert!(tokens.contains(&Punctuation(Ellipsis)));

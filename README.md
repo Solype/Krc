@@ -34,7 +34,7 @@ The target is an x86-64 ELF object file (`.o` equivalent), linked with `ld` or `
 ⚠️ This project is a work in progress.
 
 - **Front-end, done**: the lexer, the pre-parser (particles and conjugated verbs), the LR(1)
-  parser and the AST read every program of `sample/` and `Proto.kr`.
+  parser and the AST read every program of `sample/`.
 - **Semantic analysis (`src/converter`), mostly done**: scopes, types, overloads, returns,
   constants, loops. Each error is printed as `file:line:col: message`.
 - **Back-end**: the x86-64 encoder and the ELF writer (sections, symbols, relocations) work.
@@ -113,7 +113,7 @@ cargo build --release
 - `--tree` also prints the parse tree, before the AST.
 - Any error (source, unreadable file, usage, `gcc`) exits with code 1.
 - Sample programs are in `sample/` (`01_return.kr` to `20_unsigned_64_to_float.kr`), programs that must be
-  refused in `sample/errors/`, and the reference program is `Proto.kr`.
+  refused in `sample/errors/`, and the reference program is `sample/25_proto.kr`.
 
 The demo calls an external `my_exit`, to provide at link time, for example with NASM:
 
@@ -142,7 +142,7 @@ symbols and the disassembly of an object file.
 | `src/` | The compiler, one folder per stage (see [How it works](#how-it-works)) |
 | `elf_derive/` | Derive macro that writes the ELF structures |
 | `sample/` | Programs that must run (`NN_*.kr`, expected stdout in `NN_*.out`) and programs that must be refused (`errors/`) |
-| `Proto.kr` | Reference program, expected values in its comments |
+| `sample/25_proto.kr` | Reference program, expected values in its comments and its `.out` |
 | `scripts/` | `run_samples.sh` (sample tests), `analyze.sh` (`nm` + `objdump` of a `.o`), `align_branches.sh` (rebases every branch of origin on `main`), `get-issue.sh` (open issues, or the details of one) |
 | `docs/` | Language design (`LANGUAGE_DESIGN.md`), encoder test report, LR(1) table example, and the [website](https://solype.github.io/Krc/) (`index.md`, `ko.md`, published by GitHub Pages) |
 | `README.ko.md` | This README in Korean, shorter |
