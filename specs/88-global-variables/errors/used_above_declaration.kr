@@ -1,0 +1,12 @@
+// #88: a global is known only below its declaration, as in C: 올리다 is written above 카운터.
+
+올리다 {
+    카운터는 (카운터 + 1)이에요.
+}
+
+카운터는 40이에요.
+
+정수를 반환하는 main() {
+    올려요.
+    카운터를 반환해요.
+}
