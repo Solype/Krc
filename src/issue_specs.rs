@@ -74,28 +74,6 @@ mod i4 {
     }
 }
 
-mod i27 {
-    use crate::elf::instructions::register::{RBX, XMM10};
-    use crate::elf::instructions::{BinOp, Size};
-    use crate::samples::helpers::*;
-
-    /// `movsd [rbx], xmm10`: the memory is the destination, the register the source
-    #[test]
-    #[ignore = "issue #27"]
-    fn store_float_has_its_register_in_src() {
-        let got = bin(BinOp::StoreF, mem(at(RBX)), reg(XMM10), None).encode(Size::U64);
-        assert_eq!(got.data, [0xF2, 0x44, 0x0F, 0x11, 0x13]);
-    }
-
-    /// The trap of the issue: the register in `dst` must not encode a store anymore
-    #[test]
-    #[ignore = "issue #27"]
-    #[should_panic]
-    fn store_float_refuses_its_register_in_dst() {
-        bin(BinOp::StoreF, reg(XMM10), mem(at(RBX)), None).encode(Size::U64);
-    }
-}
-
 mod i30 {
     use crate::elf::instructions::register::{R12, RAX, RBX};
     use crate::elf::instructions::{BinOp, CtrlOp, Instruction, Operand, Size, StackOp, SysOp};

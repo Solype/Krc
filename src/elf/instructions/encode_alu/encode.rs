@@ -133,6 +133,11 @@ pub(in super::super) fn encode_binary(
     src: &Operand,
     size: Size,
 ) -> EncodeInformation {
+    // movsd/movss [mem], xmm: a register in dst would silently store instead of load (#27)
+    assert!(
+        !(matches!(op, BinOp::StoreF) && matches!(dst, Operand::Reg(_))),
+        "StoreF: the register is the source, it goes in src and the memory in dst"
+    );
     let enc = get_op_codes(op, size);
 
     match (dst, src) {

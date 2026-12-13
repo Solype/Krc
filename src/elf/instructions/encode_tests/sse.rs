@@ -89,9 +89,9 @@ cases! {
     /// ucomisd xmm3, qword ptr [r9]
     ucomisd_xmm3_qword_r9: bin(BinOp::UcomiF, reg(XMM3), mem(at(R9)), None) => [0x66, 0x41, 0x0F, 0x2E, 0x19];
     /// movsd qword ptr [rip+my_data], xmm0
-    movsd_qword_rip_plus_my_data_xmm0: bin(BinOp::StoreF, reg(XMM0), mem(MemAddress::symbol("my_data")), None) => [0xF2, 0x0F, 0x11, 0x05, 0x00, 0x00, 0x00, 0x00];
+    movsd_qword_rip_plus_my_data_xmm0: bin(BinOp::StoreF, mem(MemAddress::symbol("my_data")), reg(XMM0), None) => [0xF2, 0x0F, 0x11, 0x05, 0x00, 0x00, 0x00, 0x00];
     /// movsd qword ptr [rbx], xmm10
-    movsd_qword_rbx_xmm10: bin(BinOp::StoreF, reg(XMM10), mem(at(RBX)), None) => [0xF2, 0x44, 0x0F, 0x11, 0x13];
+    movsd_qword_rbx_xmm10: bin(BinOp::StoreF, mem(at(RBX)), reg(XMM10), None) => [0xF2, 0x44, 0x0F, 0x11, 0x13];
     /// movss xmm1, xmm0
     movss_xmm1_xmm0: bin(BinOp::LoadF, reg(XMM1), reg(XMM0), DWORD) => [0xF3, 0x0F, 0x10, 0xC8];
     /// movss xmm9, xmm2
@@ -177,9 +177,9 @@ cases! {
     /// ucomiss xmm3, dword ptr [r9]
     ucomiss_xmm3_dword_r9: bin(BinOp::UcomiF, reg(XMM3), mem(at(R9)), DWORD) => [0x41, 0x0F, 0x2E, 0x19];
     /// movss dword ptr [rip+my_data], xmm0
-    movss_dword_rip_plus_my_data_xmm0: bin(BinOp::StoreF, reg(XMM0), mem(MemAddress::symbol("my_data")), DWORD) => [0xF3, 0x0F, 0x11, 0x05, 0x00, 0x00, 0x00, 0x00];
+    movss_dword_rip_plus_my_data_xmm0: bin(BinOp::StoreF, mem(MemAddress::symbol("my_data")), reg(XMM0), DWORD) => [0xF3, 0x0F, 0x11, 0x05, 0x00, 0x00, 0x00, 0x00];
     /// movss dword ptr [rbx], xmm10
-    movss_dword_rbx_xmm10: bin(BinOp::StoreF, reg(XMM10), mem(at(RBX)), DWORD) => [0xF3, 0x44, 0x0F, 0x11, 0x13];
+    movss_dword_rbx_xmm10: bin(BinOp::StoreF, mem(at(RBX)), reg(XMM10), DWORD) => [0xF3, 0x44, 0x0F, 0x11, 0x13];
     /// movsd xmm11, qword ptr [rbx+r8*2]
     movsd_xmm11_qword_rbx_plus_r8_x_2: bin(BinOp::LoadF, reg(XMM11), mem(at(RBX).index_scale(R8, Scale::Two)), None) => [0xF2, 0x46, 0x0F, 0x10, 0x1C, 0x43];
     /// addsd xmm11, qword ptr [rbx+r8*2]
@@ -195,7 +195,7 @@ cases! {
     /// ucomisd xmm11, qword ptr [rbx+r8*2]
     ucomisd_xmm11_qword_rbx_plus_r8_x_2: bin(BinOp::UcomiF, reg(XMM11), mem(at(RBX).index_scale(R8, Scale::Two)), None) => [0x66, 0x46, 0x0F, 0x2E, 0x1C, 0x43];
     /// movsd qword ptr [r9], xmm12
-    movsd_qword_r9_xmm12: bin(BinOp::StoreF, reg(XMM12), mem(at(R9)), None) => [0xF2, 0x45, 0x0F, 0x11, 0x21];
+    movsd_qword_r9_xmm12: bin(BinOp::StoreF, mem(at(R9)), reg(XMM12), None) => [0xF2, 0x45, 0x0F, 0x11, 0x21];
     /// xorpd xmm1, xmm0
     xorpd_xmm1_xmm0: bin(BinOp::XorF, reg(XMM1), reg(XMM0), None) => [0x66, 0x0F, 0x57, 0xC8];
     /// xorpd xmm9, xmm2
@@ -372,4 +372,11 @@ cases! {
     movaps_xmmword_rbx_plus_16_xmm10: bin(BinOp::MovF, mem(at(RBX).disp(16)), reg(XMM10), DWORD) => [0x44, 0x0F, 0x29, 0x53, 0x10];
     /// movaps xmmword ptr [r9], xmm3
     movaps_xmmword_r9_xmm3: bin(BinOp::MovF, mem(at(R9)), reg(XMM3), DWORD) => [0x41, 0x0F, 0x29, 0x19];
+}
+
+/// The register of a store is its source: in `dst`, it would read as `movsd xmm10, [rbx]` (#27)
+#[test]
+#[should_panic(expected = "StoreF: the register is the source")]
+fn store_float_refuses_its_register_in_dst() {
+    bin(BinOp::StoreF, reg(XMM10), mem(at(RBX)), None).encode(Size::U64);
 }
