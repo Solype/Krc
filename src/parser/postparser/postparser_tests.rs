@@ -65,6 +65,16 @@ fn sentence_function_spans_its_verb() {
 }
 
 #[test]
+fn sentence_function_without_return() {
+    let source = "정수 가를 받아 보여주다 {\n    가를 보여줘요.\n}\n";
+    let program = ast(source);
+    let function = &program.functions[0];
+    assert_eq!(function.name, "보여주다");
+    assert_eq!(function.return_type, None);
+    assert_eq!(text(source, function.params[0].span), "가");
+}
+
+#[test]
 fn statement_spans_up_to_its_dot() {
     let source = "정수를 반환하는 main() {\n    결과는 0이에요.\n    결과를 반환해요.\n}\n";
     let program = ast(source);

@@ -70,6 +70,20 @@ pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
                 external: false,
             });
         }
+        // Function → SentenceParameters 받아 VERB-다 Block
+        (NTerm::Function, [params, _, name @ TreeNode::Leaf(_), body]) => {
+            let params = sentence_parameters(params)?;
+            return Ok(Function {
+                name: verb(name),
+                mangled_name: mangle_name(verb(name), &params, false, false),
+                span: span(name),
+                return_type: None,
+                params,
+                variadic: false,
+                body: Some(block(body)?),
+                external: false,
+            });
+        }
         // Function → FunctionHead ( Parameters ) Block
         (NTerm::Function, [head, _, params, _, body]) => (head, params, Some(block(body)?), false),
         // Function → FunctionHead ( Parameters ): a function of another file
