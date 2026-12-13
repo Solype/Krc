@@ -133,6 +133,8 @@ pub const RULES: &[ParserProduction] = &[
     // 10 au dessus
     rule!(TypeSpec => term!(Keyword::Short), NTerm(BaseType)),
     rule!(TypeSpec => term!(Keyword::Unsigned), NTerm(BaseType)),
+    rule!(TypeSpec => term!(Keyword::Short), term!(Keyword::Unsigned), NTerm(BaseType)),
+    rule!(TypeSpec => term!(Keyword::Unsigned), term!(Keyword::Short), NTerm(BaseType)),
     rule!(TypeSpec => NTerm(TypeSpec), term!(Type::Address)),
     rule!(TypeSpec => NTerm(TypeSpec), term!(Int), term!(Keyword::Count)),
     rule!(BaseType => term!(Type::Int)),

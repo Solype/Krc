@@ -5,11 +5,15 @@ use super::postparser::{branch, span, token};
 use super::structs::Type;
 use crate::lexer::span::Span;
 
-/// TypeSpec → BaseType | 짧은 BaseType | 부호 없는 BaseType | TypeSpec & | TypeSpec N 개
+/// TypeSpec → BaseType | 짧은 BaseType | 부호 없는 BaseType | both, in any order | TypeSpec & |
+/// TypeSpec N 개
 pub(super) fn type_spec(node: &TreeNode) -> Result<Type, PostParseError> {
     match branch(node).1 {
-        [base] => base_type(base, None, span(node)),
-        [TreeNode::Leaf(modifier), base] => base_type(base, Some(&modifier.kind), span(node)),
+        [base] => base_type(base, &[], span(node)),
+        [TreeNode::Leaf(modifier), base] => base_type(base, &[&modifier.kind], span(node)),
+        [TreeNode::Leaf(first), TreeNode::Leaf(second), base] => {
+            base_type(base, &[&first.kind, &second.kind], span(node))
+        }
         [inner, _] => Ok(Type::Address(Box::new(type_spec(inner)?))),
         [inner, count, count_word] => match token(count) {
             ParserTokenKind::Int(n) => {
@@ -35,14 +39,14 @@ pub(super) fn type_spec(node: &TreeNode) -> Result<Type, PostParseError> {
 /// source of the whole type, modifier included
 fn base_type(
     node: &TreeNode,
-    modifier: Option<&ParserTokenKind>,
+    modifiers: &[&ParserTokenKind],
     type_span: Span,
 ) -> Result<Type, PostParseError> {
     let [leaf] = branch(node).1 else {
         unreachable!()
     };
-    let short = matches!(modifier, Some(ParserTokenKind::Keyword(Keyword::Short)));
-    let unsigned = matches!(modifier, Some(ParserTokenKind::Keyword(Keyword::Unsigned)));
+    let short = modifiers.contains(&&ParserTokenKind::Keyword(Keyword::Short));
+    let unsigned = modifiers.contains(&&ParserTokenKind::Keyword(Keyword::Unsigned));
     let error = |kind| Err(PostParseError::new(kind, type_span));
     match (token(leaf), short, unsigned) {
         (ParserTokenKind::Type(TokenType::Int), _, _) => Ok(Type::Int { short, unsigned }),
