@@ -32,7 +32,7 @@ fn parse(tokens: &[ParserTokenKind]) -> Result<TreeNode, ParserTokenKind> {
     Parser::new(RuleOrganiser::new(TEST_RULES))
         .unwrap()
         .run(&tokens)
-        .map_err(|token| token.kind.clone())
+        .map_err(|(token, _)| token.kind.clone())
 }
 
 #[test]

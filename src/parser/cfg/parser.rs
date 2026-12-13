@@ -1,3 +1,5 @@
+use std::panic::Location;
+
 use crate::lexer::span::Span;
 use crate::parser::{
     cfg::{
@@ -57,7 +59,11 @@ impl Parser {
 
     /// The tree of `tokens`, which end with `Eof` as `pre_parse` gives them; else the first token
     /// the grammar does not expect there
-    pub fn run<'a>(&self, tokens: &'a [ParserToken]) -> Result<TreeNode, &'a ParserToken> {
+    /// The tree, or the unexpected token and the line of the compiler that refused it
+    pub fn run<'a>(
+        &self,
+        tokens: &'a [ParserToken],
+    ) -> Result<TreeNode, (&'a ParserToken, &'static Location<'static>)> {
         let mut stack: Vec<TreeNode> = vec![];
         let mut pos: usize = 0;
         let mut stack_state: Vec<usize> = vec![0];
@@ -99,7 +105,7 @@ impl Parser {
                     pos += 1;
                 }
                 Some(Action::Goto(_)) => unreachable!(),
-                None => return Err(token),
+                None => return Err((token, Location::caller())),
             }
         }
     }
