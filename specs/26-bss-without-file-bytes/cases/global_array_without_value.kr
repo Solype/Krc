@@ -1,0 +1,9 @@
+// #26, checks.sh: a global array without a value (#88): its 8000 bytes reserved in .bss, not
+// written in the file.
+
+표는 정수 1000개예요.
+
+정수를 반환하는 main() {
+    표[999]는 42예요.
+    표[999]를 반환해요.
+}
