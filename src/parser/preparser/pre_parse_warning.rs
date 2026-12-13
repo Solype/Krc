@@ -1,4 +1,5 @@
 use std::fmt;
+use std::panic::Location;
 
 use crate::lexer::span::Span;
 
@@ -17,11 +18,18 @@ pub enum PreParseWarningKind {
 pub struct PreParseWarning {
     pub kind: PreParseWarningKind,
     pub span: Span,
+    /// the line of the compiler that made this warning, printed by debug builds
+    pub origin: &'static Location<'static>,
 }
 
 impl PreParseWarning {
+    #[track_caller]
     pub fn new(kind: PreParseWarningKind, span: Span) -> Self {
-        Self { kind, span }
+        Self {
+            kind,
+            span,
+            origin: Location::caller(),
+        }
     }
 }
 
