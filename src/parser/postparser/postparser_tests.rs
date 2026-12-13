@@ -202,6 +202,28 @@ fn unsigned_float_is_an_error_on_the_type() {
 }
 
 #[test]
+fn short_and_unsigned_in_both_orders() {
+    for ty in ["짧은 부호 없는 정수", "부호 없는 짧은 정수"] {
+        let source = format!("정수를 반환하는 main({ty} 가) {{\n    0을 반환해요.\n}}\n");
+        let param = &ast(&source).functions[0].params[0];
+        let expected = Type::Int {
+            short: true,
+            unsigned: true,
+        };
+        assert_eq!(param.ty, expected, "{ty}");
+    }
+}
+
+#[test]
+fn short_unsigned_float_is_an_error_on_the_type() {
+    let source = in_main("    나는 짧은 부호 없는 소수예요.");
+    assert_eq!(
+        error(&source),
+        (PostParseErrorKind::ShortType, "짧은 부호 없는 소수")
+    );
+}
+
+#[test]
 fn short_bool_is_an_error_on_the_type() {
     let source = in_main("    나는 짧은 논리예요.");
     assert_eq!(error(&source), (PostParseErrorKind::ShortType, "짧은 논리"));
