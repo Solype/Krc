@@ -56,7 +56,8 @@ to `sample/`, its Rust tests next to the code without `#[ignore]`, and delete it
 
 - `sample/NN_name.kr` must compile and run. Its header comment gives the expected exit code with
   the sentence `` `echo $?` prints N ``; without it, the expected code is 0. If the program
-  prints, put its expected stdout in `sample/NN_name.out`.
+  prints, put its expected stdout in `sample/NN_name.out`. If it reads its stdin, put the input in
+  `sample/NN_name.in`; without it, the stdin is empty.
 - `sample/errors/name.kr` must be refused with exit code 1, never with a panic. Its first line
   names the stage that refuses it and why: `// Converter: 가 is declared twice in the same block.`
 

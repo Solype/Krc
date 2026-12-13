@@ -2,13 +2,14 @@
 # Compiles, links and runs each sample, then compares with what is expected:
 # - sample/NN_*.kr: the exit code given by "`echo $?` prints N" in its header
 #   (0 without it), and the stdout in sample/NN_*.out if that file exists;
+#   its stdin is sample/NN_*.in if that file exists, else empty;
 # - sample/errors/*.kr: the compiler must refuse it with code 1 (not a panic).
 # Usage: scripts/run_samples.sh [-h|--help] [file.kr...]   (all the samples without argument)
 # Environment: COMPILER (optional), a compiler to use instead of building target/debug/compiler.
 # Example: scripts/run_samples.sh sample/10_gcd.kr
 
 if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
-    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 fi
 
@@ -72,7 +73,9 @@ for kr in "$@"; do
     expected="$(grep -oP 'echo \$\?` prints \K[0-9]+' "$kr" | head -n 1)"
     expected="${expected:-0}"
     # timeout: a wrong jump can loop forever
-    timeout 5 ./a.out > stdout
+    input="${kr%.kr}.in"
+    [ -f "$input" ] || input=/dev/null
+    timeout 5 ./a.out < "$input" > stdout
     code=$?
 
     if [ $code -ne "$expected" ]; then
