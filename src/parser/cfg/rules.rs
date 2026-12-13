@@ -82,6 +82,12 @@ pub const RULES: &[ParserProduction] = &[
         NTerm(Block),
     ),
     rule!(Function => term!(Verb::Da), NTerm(Block)),
+    rule!(Function =>
+        NTerm(SentenceParameters),
+        term!(Keyword::Receiving),
+        term!(Verb::Da),
+        NTerm(Block),
+    ),
     // without a body: a function of another file, defined there
     rule!(Function =>
         NTerm(FunctionHead),
