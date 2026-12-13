@@ -185,6 +185,15 @@ impl<'a> Converter<'a> {
                 });
                 IrOperand::Var(dest)
             }
+            // an array where an address goes: the address of its element 0, as in C
+            (IrOperand::Var(var), Type::Address(_)) if matches!(var.ty, Type::Array(..)) => {
+                let dest = ir_func.new_var(expected.clone());
+                instrs.push(IrInstr::AddrOf {
+                    addr: IrOperand::Var(var),
+                    dest: dest.clone(),
+                });
+                IrOperand::Var(dest)
+            }
             (op, _) => op,
         }
     }
@@ -201,8 +210,11 @@ impl<'a> Converter<'a> {
         let double = Type::Float { short: false };
         let mut args = Vec::new();
         for (i, op) in operands.into_iter().enumerate() {
-            let expected = func.params.get(i).map_or(&double, |param| &param.ty);
-            args.push(self.fit_operand(op, expected, ir_func, instrs));
+            let expected = func
+                .params
+                .get(i)
+                .map_or(double.clone(), |param| param.ty.passed());
+            args.push(self.fit_operand(op, &expected, ir_func, instrs));
         }
         args
     }

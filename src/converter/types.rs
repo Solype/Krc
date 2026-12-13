@@ -21,7 +21,17 @@ impl Type {
                 .is_some_and(|value| expected.float_fits(value)),
             (Type::Null, Type::Address(_)) => matches!(expr.kind, ExprKind::Null),
             (Type::Address(from), Type::Address(to)) => **from == Type::Null || **to == Type::Null,
+            // an array goes where an address to its element goes, as in C; not the other way
+            (Type::Array(element, _), Type::Address(to)) => element == to,
             _ => false,
+        }
+    }
+
+    /// How a value is passed in parameters
+    pub(super) fn passed(&self) -> Type {
+        match self {
+            Type::Array(elem, _) => Type::Address(elem.clone()),
+            ty => ty.clone(),
         }
     }
 

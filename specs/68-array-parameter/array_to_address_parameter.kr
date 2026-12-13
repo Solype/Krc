@@ -1,0 +1,13 @@
+// #68: an array passed to a parameter of type 정수 주소, as in C.
+// `echo $?` prints 42 after the run.
+
+정수를 반환하는 읽다(정수 주소 위치) {
+    위치[1]를 반환해요.
+}
+
+정수를 반환하는 main() {
+    가는 정수 3개예요.
+    가[1]는 42예요.
+    결과는 가를 읽은 값이에요.
+    결과를 반환해요.
+}
