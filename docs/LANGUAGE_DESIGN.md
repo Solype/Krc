@@ -304,6 +304,7 @@ choice against the 받침 (`나을` → "받침이 없으니 '를'을 쓰세요"
 | ★ | function | `TYPE을/를 반환하는 VERB다(TYPE name, …) { … }` | "VERB, which gives a TYPE"; without return: `VERB다(…) { … }` |
 | | variable | `NAME은/는 VALUE이에요/예요` or `NAME은/는 TYPE이에요/예요` | with a value: deduced type (`0` → `정수`, `0.5` → `소수`); with a type: default value (zero of the type); `이에요` after a consonant, `예요` after a vowel; mutable by default; with a value on a name already declared: a new value (see Modifiers) |
 | | constant | `고정된 NAME은/는 VALUE이에요/예요` | see Modifiers |
+| | global variable | a variable or a constant declared outside any function | its value a literal, seen by the functions below it, local to its file: see Global variables |
 | | function of another file | `TYPE을/를 반환하는 VERB다(TYPE name, …)` | no body, no `외부`: defined in another file of the program, see Several files |
 | ★ | external function (libc) | `외부 TYPE을/를 반환하는 name(TYPE name, …)` | latin name only (`외부` is for the libc), no body; `…` for variadics: `외부 정수를 반환하는 printf(문자 주소 형식, …)` |
 | | structure | 구조 | |
@@ -351,6 +352,43 @@ A file calls a function of another file through a declaration without a body and
   second `main`.
 - A header and the definition of the same function in one file: refused for now (the same
   signature twice).
+
+### Global variables
+
+A variable declared outside any function is a global: the functions written below it read and
+write it.
+
+```
+카운터는 40이에요.                  // a global 정수
+
+올리다 {
+    카운터는 (카운터 + 1)이에요.      // writes the global
+}
+
+정수를 반환하는 main() {
+    올려요.
+    올려요.
+    카운터를 반환해요.                // 42
+}
+```
+
+- The same sentences as a local: `NAME은/는 VALUE이에요/예요`, `NAME은/는 TYPE이에요/예요` (the zero of
+  the type, arrays included) and `고정된 NAME은/는 VALUE이에요/예요`; a constant with a type alone
+  is refused here too.
+- The initial value is a literal (a number, a 소수, `참` / `거짓`, a string, `빈 주소`), as in C:
+  it is written in the file, no code runs before `main`. An expression (`(40 + 2)`, a call) is
+  refused.
+- Only declarations at the top level: an assignment, a call or a second declaration of the same
+  name outside a function is refused.
+- Only below its declaration, as in C: the names are read in the order of the file, so a
+  function written above a global does not know it.
+- No shadowing: in a function, `카운터는 VALUE이에요` gives the global a new value, and
+  `카운터는 TYPE이에요` is refused (already declared), as in a block. A local of a function stays
+  unknown to the others.
+- Stored in `.data`, in `.rodata` if it is fixed; read and written `rip`-relative. Without a
+  value it is zeroed in `.data` for now (`.bss`: #26).
+- Local to its file: a local symbol, the `static` of C. Another file of the program cannot use
+  it; sharing a global between files is still to be done.
 
 ## Types
 

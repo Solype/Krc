@@ -1,0 +1,7 @@
+// #88: the initial value of a global is a literal, as in C: an expression is refused.
+
+카운터는 (40 + 2)이에요.
+
+정수를 반환하는 main() {
+    카운터를 반환해요.
+}
