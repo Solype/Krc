@@ -8,7 +8,7 @@ pub fn sse_float() -> Vec<Instruction> {
     for size in [None, DWORD] {
         code.extend([
             bin(BinOp::LoadF,  reg(XMM0), f(), size),
-            bin(BinOp::StoreF, reg(XMM0), f(), size),
+            bin(BinOp::StoreF, f(), reg(XMM0), size),
             bin(BinOp::LoadF,  reg(XMM1), reg(XMM0), size),
             bin(BinOp::AddF,   reg(XMM0), f(), size),
             bin(BinOp::AddF,   reg(XMM1), reg(XMM0), size),
