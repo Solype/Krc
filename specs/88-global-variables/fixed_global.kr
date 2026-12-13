@@ -1,0 +1,13 @@
+// #88: a 고정된 global, read in a function. Where it is stored (.rodata): see checks.sh.
+// `echo $?` prints 42 after the run.
+
+고정된 기준은 40이에요.
+
+정수를 반환하는 더하다(정수 수) {
+    (기준 + 수)를 반환해요.
+}
+
+정수를 반환하는 main() {
+    결과는 2를 더한 값이에요.
+    결과를 반환해요.
+}

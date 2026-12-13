@@ -1,0 +1,14 @@
+// #88: only declarations go to the top level: a call there is refused, even if the initial value
+// of a global may be any expression (see checks.sh).
+
+카운터는 40이에요.
+
+올리다 {
+    카운터는 (카운터 + 1)이에요.
+}
+
+올려요.
+
+정수를 반환하는 main() {
+    카운터를 반환해요.
+}

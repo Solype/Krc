@@ -1,0 +1,8 @@
+// #88: the smallest use: a global with a value, only read.
+// `echo $?` prints 42 after the run.
+
+답은 42예요.
+
+정수를 반환하는 main() {
+    답을 반환해요.
+}
