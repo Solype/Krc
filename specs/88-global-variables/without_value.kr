@@ -1,0 +1,14 @@
+// #88: a global declared with a type alone holds the zero of its type, as a local does (#33).
+// `echo $?` prints 42 after the run.
+
+총합은 정수예요.
+
+더하다(정수 수) {
+    총합은 (총합 + 수)예요.
+}
+
+정수를 반환하는 main() {
+    40을 더해요.
+    2를 더해요.
+    총합을 반환해요.
+}

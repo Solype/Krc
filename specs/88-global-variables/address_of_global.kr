@@ -1,0 +1,10 @@
+// #88: the address of a global (the new operand of the converter), written through.
+// `echo $?` prints 42 after the run.
+
+수는 0이에요.
+
+정수를 반환하는 main() {
+    위치는 (@수)예요.
+    [위치]는 42예요.
+    수를 반환해요.
+}

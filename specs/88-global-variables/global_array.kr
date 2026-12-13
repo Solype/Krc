@@ -1,0 +1,14 @@
+// #88: a global array: its elements written by one function, read by another.
+// `echo $?` prints 42 after the run.
+
+표는 정수 3개예요.
+
+채우다 {
+    표[0]는 40이에요.
+    표[2]는 2예요.
+}
+
+정수를 반환하는 main() {
+    채워요.
+    (표[0] + 표[1] + 표[2])를 반환해요.
+}

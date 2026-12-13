@@ -1,0 +1,8 @@
+// #88: `고정된` with a type alone is an error at the top level too: the constant would be zero
+// forever.
+
+고정된 끝은 정수예요.
+
+정수를 반환하는 main() {
+    끝을 반환해요.
+}
