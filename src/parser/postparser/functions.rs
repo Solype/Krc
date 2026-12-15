@@ -2,19 +2,24 @@ use super::super::cfg::parser::TreeNode;
 use super::super::cfg::structs::NTerm;
 use super::super::parser_token::ParserTokenKind;
 use super::post_parse_error::{PostParseError, PostParseErrorKind};
-use super::postparser::{branch, name, span, token, verb};
-use super::statements::block;
-use super::structs::{Function, Param, Type};
+use super::postparser::{branch, name, span, token, verb };
+use super::statements::{ block, variable_declaration};
+use super::structs::{Function, Param, Type, Statement};
 use super::types::type_spec;
 use crate::lexer::span::Span;
 
+enum GlobItem {
+	Function(Function),
+	Global(Statement),
+}
+
 /// Items → Items Item | ε
-pub(super) fn items(node: &TreeNode) -> Result<Vec<Function>, PostParseError> {
+pub(super) fn items(node: &TreeNode) -> Result<Vec<GlobItem>, PostParseError> {
     match branch(node).1 {
         [] => Ok(Vec::new()),
-        [before, item] => {
+        [before, next_item] => {
             let mut functions = items(before)?;
-            functions.push(function(item)?);
+            functions.push(item(next_item)?);
             Ok(functions)
         }
         _ => unreachable!(),
@@ -39,14 +44,20 @@ fn mangle_name(name: String, params: &[Param], is_variadic: bool, is_libc: bool)
 }
 
 /// Item → Function | ExternFunction
-pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
+pub(super) fn item(node: &TreeNode) -> Result<GlobItem, PostParseError> {
     let [inner] = branch(node).1 else {
         unreachable!()
     };
     let (head, params, body, external) = match branch(inner) {
+    	(NTerm::VariableDeclaration, _) => {
+    		return Ok(GlobItem::Global(Statement {
+    		    kind: variable_declaration(inner)?,
+    		    span: span(inner),
+    		}));
+    	}
         // Function → VERB-고 TypeSpec 를 반환 Block
         (NTerm::Function, [name @ TreeNode::Leaf(_), return_type, _, _, body]) => {
-            return Ok(Function {
+            return Ok(GlobItem::Function(Function {
                 name: verb(name),
                 mangled_name: mangle_name(verb(name), &[], false, true),
                 span: span(name),
@@ -55,11 +66,11 @@ pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
                 variadic: false,
                 body: Some(block(body)?),
                 external: false,
-            });
+            }));
         }
         // Function → VERB-다 Block
         (NTerm::Function, [name, body]) => {
-            return Ok(Function {
+            return Ok(GlobItem::Function(Function {
                 name: verb(name),
                 mangled_name: mangle_name(verb(name), &[], false, false),
                 span: span(name),
@@ -68,12 +79,12 @@ pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
                 variadic: false,
                 body: Some(block(body)?),
                 external: false,
-            });
+            }));
         }
         // Function → SentenceParameters 받아 VERB-다 Block
         (NTerm::Function, [params, _, name @ TreeNode::Leaf(_), body]) => {
             let params = sentence_parameters(params)?;
-            return Ok(Function {
+            return Ok(GlobItem::Function(Function {
                 name: verb(name),
                 mangled_name: mangle_name(verb(name), &params, false, false),
                 span: span(name),
@@ -82,7 +93,7 @@ pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
                 variadic: false,
                 body: Some(block(body)?),
                 external: false,
-            });
+            }));
         }
         // Function → FunctionHead ( Parameters ) Block
         (NTerm::Function, [head, _, params, _, body]) => (head, params, Some(block(body)?), false),
@@ -93,7 +104,7 @@ pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
         // Function → SentenceParameters 받아 VERB-고 TypeSpec 를 반환 Block
         (NTerm::Function, [params, _, name, return_type, _, _, body]) => {
             let params = sentence_parameters(params)?;
-            return Ok(Function {
+            return Ok(GlobItem::Function(Function {
                 name: verb(name),
                 mangled_name: mangle_name(verb(name), &params, false, false),
                 span: span(name),
@@ -102,7 +113,7 @@ pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
                 variadic: false,
                 body: Some(block(body)?),
                 external: false,
-            });
+            }));
         }
         _ => unreachable!(),
     };
@@ -110,7 +121,7 @@ pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
     let (params, variadic) = parameters(params)?;
     // `외부` and `main`: the libc symbols, their name as is for the linker
     let is_libc = external || name == "main";
-    Ok(Function {
+    Ok(GlobItem::Function(Function {
         name: name.clone(),
         mangled_name: mangle_name(name, &params, variadic, is_libc),
         span: name_span,
@@ -119,7 +130,7 @@ pub(super) fn function(node: &TreeNode) -> Result<Function, PostParseError> {
         variadic,
         body,
         external,
-    })
+    }))
 }
 
 /// FunctionHead → ReturnType FunctionName | FunctionName

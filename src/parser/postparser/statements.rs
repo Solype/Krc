@@ -58,7 +58,7 @@ pub(super) fn statement(node: &TreeNode) -> Result<Statement, PostParseError> {
 /// VariableDeclaration → [고정된] Name 는 DeclarationValue 이에요 OptionalDot
 /// DeclarationValue → Operand | TypeSpec | Steps ValueStep 값 | ValueStep 값
 /// ValueStep → Arguments VERB-ㄴ | VERB-ㄴ, a chain whose last verb gives the value
-fn variable_declaration(node: &TreeNode) -> Result<StatementKind, PostParseError> {
+pub(super) fn variable_declaration(node: &TreeNode) -> Result<StatementKind, PostParseError> {
     let children = branch(node).1;
     let constant = children.len() == 6;
     let [variable, _, declared, _, _] = &children[children.len() - 5..] else {
