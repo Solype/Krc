@@ -8,7 +8,7 @@ pub enum NTerm {
     /// Items then Eof
     StartSymbol,
     Items,
-    /// A function or an extern declaration
+    /// A function, an extern declaration or a global variable
     Item,
     /// `정수를 반환하는 더하다(정수 가, 정수 나) { … }`, or as a sentence:
     /// `정수 가와 정수 나를 받아 더하고 정수를 반환 { … }`, without parameters `인사하고 정수를 반환 { … }`
@@ -47,7 +47,7 @@ pub enum NTerm {
     /// The `.` accepted after a final `요`
     OptionalDot,
     /// `개수는 0이에요`, `고정된 합은 3과 4를 더한 값이에요`; also a reassignment when the name
-    /// is already declared
+    /// is already declared. Outside any function, a global
     VariableDeclaration,
     /// `[위치]는 20이에요`, `가[2]는 1이에요`: writes through an address
     PlaceAssignment,

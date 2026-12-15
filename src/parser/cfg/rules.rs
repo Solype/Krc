@@ -57,6 +57,8 @@ pub const RULES: &[ParserProduction] = &[
     rule!(Items =>),
     rule!(Item => NTerm(Function)),
     rule!(Item => NTerm(ExternFunction)),
+    // a global; any value here: refusing one that is not a literal is for the post-parser
+    rule!(Item => NTerm(VariableDeclaration)),
     // Functions
     rule!(Function =>
         NTerm(FunctionHead),
