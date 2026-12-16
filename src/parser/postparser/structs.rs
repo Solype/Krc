@@ -5,10 +5,13 @@ use super::super::parser_token::Particle;
 /// The whole file
 #[derive(Default)]
 pub struct Program {
+    /// The variables declared outside the functions: `Declare` or `Init`
+    pub globals: Vec<Statement>,
     pub functions: Vec<Function>,
 }
 
 /// `정수를 반환하는 더하다(정수 가, 정수 나) { … }`, or `외부 …(…)` without a body
+#[derive(Debug)]
 pub struct Function {
     pub name: String,
     pub mangled_name: String,
@@ -26,6 +29,7 @@ pub struct Function {
 }
 
 /// `정수 가`
+#[derive(Debug)]
 pub struct Param {
     pub ty: Type,
     pub name: String,
@@ -124,11 +128,13 @@ impl Type {
 }
 
 /// A statement and its source, from its first token to its `.`
+#[derive(Debug)]
 pub struct Statement {
     pub kind: StatementKind,
     pub span: Span,
 }
 
+#[derive(Debug)]
 pub enum StatementKind {
     Declare(Declare),
     Init(Init),
@@ -152,6 +158,7 @@ pub enum StatementKind {
 }
 
 /// `수는 정수예요.`: a variable without a value yet
+#[derive(Debug)]
 pub struct Declare {
     pub name: String,
     pub ty: Type,
@@ -159,6 +166,7 @@ pub struct Declare {
 
 /// `결과는 0이에요.`, `고정된 끝은 10이에요.`, `합은 3과 4를 더한 값이에요.`; the converter makes it a
 /// reassignment when `name` is already declared
+#[derive(Debug)]
 pub struct Init {
     pub name: String,
     pub value: Expr,
@@ -167,6 +175,7 @@ pub struct Init {
 }
 
 /// `만약 COND면 { … } 아니면 { … }`; `아니면 만약` is an `If` alone in `otherwise`
+#[derive(Debug)]
 pub struct If {
     pub condition: Expr,
     pub then: Vec<Statement>,
@@ -174,12 +183,14 @@ pub struct If {
 }
 
 /// `COND인 동안 { … }`; `COND이 아닌 동안` has its condition negated
+#[derive(Debug)]
 pub struct While {
     pub condition: Expr,
     pub body: Vec<Statement>,
 }
 
 /// `수를 1부터 끝까지 세면서 { … }`: from `from` included to `until` excluded
+#[derive(Debug)]
 pub struct For {
     pub variable: String,
     /// `정수 수를 …`: the variable is declared by the loop

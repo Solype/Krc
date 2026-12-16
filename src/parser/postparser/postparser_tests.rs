@@ -54,6 +54,18 @@ fn function_and_parameters_span_their_names() {
 }
 
 #[test]
+fn globals_are_apart_from_the_functions() {
+    let source = "수는 40이에요.\n올리다 {\n    수는 2예요.\n}\n표는 정수 3개예요.\n";
+    let program = ast(source);
+    assert_eq!(program.functions.len(), 1);
+    assert_eq!(text(source, program.globals[0].span), "수는 40이에요.");
+    assert_eq!(
+        program.to_string(),
+        "let 수 = 40\nlet 표: int[3]\n\nfn 올리다() {\n    let 수 = 2\n}\n"
+    );
+}
+
+#[test]
 fn sentence_function_spans_its_verb() {
     let source = "정수 가와 정수 나를 받아 더하고 정수를 반환 {\n    (가 + 나)를 반환해요.\n}\n";
     let program = ast(source);

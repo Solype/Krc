@@ -2,7 +2,7 @@ use super::super::cfg::parser::TreeNode;
 use super::super::cfg::rules::RULES;
 use super::super::cfg::structs::NTerm;
 use super::super::parser_token::ParserTokenKind;
-use super::functions::items;
+use super::functions::{GlobItem, items};
 use super::post_parse_error::PostParseError;
 use super::structs::Program;
 use crate::lexer::span::Span;
@@ -17,9 +17,17 @@ pub fn convert_to_ast_tree(tree: &TreeNode) -> Result<Program, PostParseError> {
     let [items_node] = branch(tree).1 else {
         unreachable!();
     };
-    Ok(Program {
-        functions: items(items_node)?,
-    })
+    let ast = items(items_node)?;
+    println!("{:?}", ast);
+    let mut functions = Vec::new();
+    let mut globals = Vec::new();
+    for item in ast {
+        match item {
+            GlobItem::Function(function) => functions.push(function),
+            GlobItem::Global(global) => globals.push(global),
+        }
+    }
+    Ok(Program { globals, functions })
 }
 
 /// The left side of the rule of a branch, and its children

@@ -2,15 +2,16 @@ use super::super::cfg::parser::TreeNode;
 use super::super::cfg::structs::NTerm;
 use super::super::parser_token::ParserTokenKind;
 use super::post_parse_error::{PostParseError, PostParseErrorKind};
-use super::postparser::{branch, name, span, token, verb };
-use super::statements::{ block, variable_declaration};
-use super::structs::{Function, Param, Type, Statement};
+use super::postparser::{branch, name, span, token, verb};
+use super::statements::{block, variable_declaration};
+use super::structs::{Function, Param, Statement, Type};
 use super::types::type_spec;
 use crate::lexer::span::Span;
 
-enum GlobItem {
-	Function(Function),
-	Global(Statement),
+#[derive(Debug)]
+pub(super) enum GlobItem {
+    Function(Function),
+    Global(Statement),
 }
 
 /// Items → Items Item | ε
@@ -49,12 +50,12 @@ pub(super) fn item(node: &TreeNode) -> Result<GlobItem, PostParseError> {
         unreachable!()
     };
     let (head, params, body, external) = match branch(inner) {
-    	(NTerm::VariableDeclaration, _) => {
-    		return Ok(GlobItem::Global(Statement {
-    		    kind: variable_declaration(inner)?,
-    		    span: span(inner),
-    		}));
-    	}
+        (NTerm::VariableDeclaration, _) => {
+            return Ok(GlobItem::Global(Statement {
+                kind: variable_declaration(inner)?,
+                span: span(inner),
+            }));
+        }
         // Function → VERB-고 TypeSpec 를 반환 Block
         (NTerm::Function, [name @ TreeNode::Leaf(_), return_type, _, _, body]) => {
             return Ok(GlobItem::Function(Function {

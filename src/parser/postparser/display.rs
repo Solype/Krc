@@ -5,11 +5,12 @@ use super::structs::{
     StatementKind, Type, While,
 };
 
-/// The AST as pseudo-code: one function after the other, blocks indented by 4 spaces
+/// The AST as pseudo-code: the global variables, then one function after the other, blocks indented by 4 spaces
 impl fmt::Display for Program {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        block(f, &self.globals, 0)?;
         for (i, function) in self.functions.iter().enumerate() {
-            if i > 0 {
+            if i > 0 || !self.globals.is_empty() {
                 writeln!(f)?;
             }
             write!(f, "{function}")?;
