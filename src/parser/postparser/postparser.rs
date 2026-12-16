@@ -18,7 +18,6 @@ pub fn convert_to_ast_tree(tree: &TreeNode) -> Result<Program, PostParseError> {
         unreachable!();
     };
     let ast = items(items_node)?;
-    println!("{:?}", ast);
     let mut functions = Vec::new();
     let mut globals = Vec::new();
     for item in ast {
